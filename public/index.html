@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1d2a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="سكرو" />
+  <title>سكرو — SKREW Mobile</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css?v=3" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Confetti FX Canvas -->
+    <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+    <!-- Dramatic Callout Banner (SKREW / BASRA!) -->
+    <div id="fx-callout" class="fx-callout hidden"></div>
+
+    <!-- Toast Container -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- SCREEN 1: HOME -->
+    <section id="screen-home" class="screen active">
+      <div class="ambient-bg" aria-hidden="true">
+        <span class="orb orb-1"></span>
+        <span class="orb orb-2"></span>
+        <span class="orb orb-3"></span>
+      </div>
+
+      <div class="home-scroll">
+        <div class="brand-hero">
+          <div class="hero-fan" aria-hidden="true">
+            <div class="fan-card fc-1 c-crimson"><span>+25</span><small>سكرو</small></div>
+            <div class="fan-card fc-2 c-orange"><span>⇄</span><small>خد وهات</small></div>
+            <div class="fan-card fc-3 c-black"><span>-1</span><small>أسود</small></div>
+            <div class="fan-card fc-4 c-pink"><span>👁</span><small>كعب داير</small></div>
+            <div class="fan-card fc-5 c-green"><span>0</span><small>أخضر</small></div>
+          </div>
+
+          <div class="logo-lockup">
+            <h1 class="brand-title">سكرو</h1>
+            <span class="brand-badge">SKREW</span>
+          </div>
+          <p class="brand-sub">لعبة الكروت المصرية الجماعية • أونلاين وموبايل</p>
+        </div>
+
+        <div class="glass-card profile-card">
+          <div class="profile-row">
+            <div id="selected-avatar-preview" class="selected-avatar-badge">🦁</div>
+            <div class="profile-input-wrap">
+              <label class="field-label" for="input-name">اسمك على الطاولة</label>
+              <input id="input-name" class="text-input" type="text" maxlength="16" placeholder="اكتب اسمك هنا..." autocomplete="off" />
+            </div>
+          </div>
+          <div id="avatar-picker" class="avatar-picker"></div>
+        </div>
+
+        <div class="home-actions">
+          <button id="btn-create-room" class="btn btn-gold btn-3d btn-lg">
+            <span class="btn-ico">🏠</span>
+            <span>إنشاء غرفة مع صحابك</span>
+          </button>
+
+          <div class="join-box">
+            <input id="input-room-code" class="code-input" type="text" maxlength="6" placeholder="كود الغرفة (مثلاً AB3K)" autocomplete="off" />
+            <button id="btn-join-room" class="btn btn-emerald btn-3d">دخول</button>
+          </div>
+
+          <button id="btn-solo-open" class="btn btn-violet btn-3d btn-lg">
+            <span class="btn-ico">🤖</span>
+            <span>لعب فردي ضد الكمبيوتر</span>
+          </button>
+
+          <div class="home-mini-row">
+            <button id="btn-rules-home" class="btn btn-glass">📖 قواعد الكروت</button>
+            <button id="btn-connect-phone" class="btn btn-glass">📱 شارك / QR</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: LOBBY -->
+    <section id="screen-lobby" class="screen">
+      <div class="top-bar">
+        <button id="btn-lobby-leave" class="icon-btn" title="خروج">↩️</button>
+        <div class="top-title">صالة الانتظار 🃏</div>
+        <button id="btn-rules-lobby" class="icon-btn" title="القواعد">📖</button>
+      </div>
+
+      <div class="lobby-scroll">
+        <div class="glass-card room-code-card">
+          <div class="room-code-label">كود الغرفة — ابعته لصحابك عشان يدخلوا</div>
+          <button id="btn-copy-code" class="room-code-big" title="اضغط للنسخ">----</button>
+          <div class="copy-hint">اضغط على الكود لنسخ اللينك أو امسح الـ QR بالكاميرا</div>
+          <div class="qr-wrap">
+            <img id="lobby-qr" class="qr-img hidden" alt="QR للانضمام للغرفة" />
+            <div id="lobby-url" class="lobby-url"></div>
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <div class="section-head">
+            <span>اللاعبون (<span id="lobby-player-count">0</span>/6)</span>
+            <button id="btn-add-bot" class="btn btn-sm btn-emerald btn-3d hidden">+ ضيف بوت 🤖</button>
+          </div>
+          <div id="lobby-players" class="lobby-players"></div>
+        </div>
+
+        <div id="host-settings" class="glass-card hidden">
+          <div class="section-head"><span>عدد الجولات</span></div>
+          <div class="rounds-pills">
+            <button class="round-pill" data-rounds="3">٣ جولات</button>
+            <button class="round-pill active" data-rounds="5">٥ جولات</button>
+            <button class="round-pill" data-rounds="7">٧ جولات</button>
+          </div>
+        </div>
+
+        <button id="btn-start-match" class="btn btn-gold btn-3d btn-lg hidden">🃏 ابدأ اللعبة دلوقتي!</button>
+        <div id="waiting-host-msg" class="waiting-msg hidden">مستنيين صاحب الغرفة يبدأ اللعبة... ⏳</div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: GAME TABLE -->
+    <section id="screen-game" class="screen game-screen">
+      <!-- Top Bar -->
+      <header class="game-topbar">
+        <button id="btn-game-leave" class="icon-btn-sm" title="خروج">✕</button>
+        <div class="round-pill-badge">
+          <span id="badge-round">جولة 1/5</span>
+          <span class="dot">•</span>
+          <span id="badge-room-code">----</span>
+        </div>
+        <div class="topbar-right">
+          <button id="btn-scoreboard" class="icon-btn-sm" title="النتايج">🏆</button>
+          <button id="btn-rules-game" class="icon-btn-sm" title="القواعد">؟</button>
+          <button id="btn-sound" class="icon-btn-sm" title="الصوت">🔊</button>
+        </div>
+      </header>
+
+      <!-- Opponents Strip -->
+      <div id="opponents-area" class="opponents-area"></div>
+
+      <!-- Center Table -->
+      <main class="table-center">
+        <div id="status-banner" class="status-banner">جاري التحضير...</div>
+
+        <div class="piles-row">
+          <button id="pile-deck" class="pile-slot deck-pile" aria-label="اسحب من الميدان">
+            <div class="card-back-visual">
+              <div class="back-inner-frame">
+                <span class="back-star">✦</span>
+                <div class="card-back-ornament">سكرو</div>
+                <span class="back-star">✦</span>
+              </div>
+              <div id="deck-count" class="deck-count-badge">66</div>
+            </div>
+            <span class="pile-label">الميدان</span>
+          </button>
+
+          <button id="pile-discard" class="pile-slot discard-pile" aria-label="الأرض">
+            <div id="discard-card-slot" class="discard-card-slot"></div>
+            <span class="pile-label">الأرض</span>
+          </button>
+        </div>
+
+        <!-- Active Drawn Card / Power Action Panel -->
+        <div id="action-tray" class="action-tray hidden"></div>
+      </main>
+
+      <!-- Player Own Area -->
+      <footer class="my-area">
+        <div class="my-header">
+          <div class="my-identity">
+            <span id="my-avatar" class="my-avatar">🦁</span>
+            <span id="my-name" class="my-name">أنا</span>
+            <span id="my-turn-pill" class="turn-pill hidden">دورك 🎯</span>
+            <span id="my-skrew-tag" class="skrew-tag hidden">سكرو! 🔥</span>
+          </div>
+          <div class="my-score-pill">مجموعك: <strong id="my-total-score">0</strong></div>
+        </div>
+
+        <div id="my-hand" class="my-hand"></div>
+
+        <!-- Bottom Action Dock -->
+        <div id="bottom-dock" class="bottom-dock">
+          <!-- Initial Peek Controls -->
+          <div id="dock-peek" class="dock-row hidden">
+            <div id="peek-progress" class="peek-progress">بص على ورقتين (0/2)</div>
+            <button id="btn-confirm-peek" class="btn btn-gold btn-3d">جاهز للعب ✅</button>
+          </div>
+
+          <!-- Playing Controls -->
+          <div id="dock-play" class="dock-row hidden">
+            <button id="btn-basra-mode" class="btn btn-cyan btn-3d">⚡ بصرة!</button>
+            <button id="btn-call-skrew" class="btn btn-crimson btn-3d">🔥 سكرو!</button>
+            <button id="btn-reactions-toggle" class="icon-btn-dock" title="تعليق سريع">💬</button>
+          </div>
+        </div>
+
+        <!-- Quick Reactions Popup -->
+        <div id="reactions-bar" class="reactions-bar hidden">
+          <button class="react-chip" data-text="استر يا رب 😂">استر يا رب 😂</button>
+          <button class="react-chip" data-text="سكرو قريب! 🔥">سكرو قريب! 🔥</button>
+          <button class="react-chip" data-text="بلاش غش 👀">بلاش غش 👀</button>
+          <button class="react-chip" data-text="يا ساتر 😱">يا ساتر 😱</button>
+          <button class="react-chip" data-text="حظك نار 🍀">حظك نار 🍀</button>
+          <button class="react-chip" data-text="مقلب عالمي 😎">مقلب عالمي 😎</button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- MODAL: SOLO SETUP -->
+    <div id="modal-solo" class="modal hidden">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3>🤖 لعب فردي ضد الكمبيوتر</h3>
+          <button class="modal-close" data-close="modal-solo">✕</button>
+        </div>
+        <div class="modal-body">
+          <label class="field-label">عدد لاعبين الكمبيوتر</label>
+          <div class="rounds-pills" id="solo-bot-pills">
+            <button class="round-pill" data-bots="1">١ بوت</button>
+            <button class="round-pill" data-bots="2">٢ بوت</button>
+            <button class="round-pill active" data-bots="3">٣ بوت</button>
+          </div>
+          <label class="field-label" style="margin-top:14px;">عدد الجولات</label>
+          <div class="rounds-pills" id="solo-round-pills">
+            <button class="round-pill" data-rounds="3">٣ جولات</button>
+            <button class="round-pill active" data-rounds="5">٥ جولات</button>
+            <button class="round-pill" data-rounds="7">٧ جولات</button>
+          </div>
+          <button id="btn-start-solo" class="btn btn-gold btn-3d btn-lg" style="margin-top:18px;">ابدأ اللعب فوراً 🃏</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: CONNECT PHONE QR -->
+    <div id="modal-phone" class="modal hidden">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3>📱 شارك اللعبة على الموبايل</h3>
+          <button class="modal-close" data-close="modal-phone">✕</button>
+        </div>
+        <div class="modal-body center-text">
+          <p class="muted-text">امسح الكود بكاميرا الموبايل أو انسخ اللينك وابعته لصحابك:</p>
+          <img id="home-qr" class="qr-img" alt="QR للموبايل" />
+          <div id="home-url" class="lobby-url big-url"></div>
+          <button id="btn-copy-home-url" class="btn btn-emerald btn-3d" style="margin-top:10px;width:100%;">📋 نسخ اللينك</button>
+          <p class="tip-box">💡 اضغط <strong>«إضافة إلى الشاشة الرئيسية»</strong> (Add to Home Screen) من متصفح موبايلك عشان تشتغل زي التطبيق بالظبط!</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: ROUND OVER / MATCH OVER -->
+    <div id="modal-round" class="modal hidden">
+      <div class="modal-card modal-wide">
+        <div class="modal-head">
+          <h3 id="round-modal-title">نتيجة الجولة</h3>
+        </div>
+        <div class="modal-body">
+          <div id="round-winner-banner" class="winner-banner"></div>
+          <div id="round-results-list" class="round-results-list"></div>
+          <div id="round-modal-actions" class="modal-actions"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: SCOREBOARD -->
+    <div id="modal-scoreboard" class="modal hidden">
+      <div class="modal-card modal-wide">
+        <div class="modal-head">
+          <h3>🏆 جدول النتايج</h3>
+          <button class="modal-close" data-close="modal-scoreboard">✕</button>
+        </div>
+        <div class="modal-body">
+          <div id="scoreboard-content"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: RULES -->
+    <div id="modal-rules" class="modal hidden">
+      <div class="modal-card modal-wide">
+        <div class="modal-head">
+          <h3>📖 قواعد وكروت سكرو</h3>
+          <button class="modal-close" data-close="modal-rules">✕</button>
+        </div>
+        <div class="modal-body rules-body">
+          <div class="rule-item">
+            <strong>🎯 الهدف:</strong>
+            اجمع <strong>أقل عدد نقط</strong> في نهاية كل جولة! أقل مجموع بعد كل الجولات يكسب البطولة.
+          </div>
+          <div class="rule-item">
+            <strong>👀 بداية الجولة:</strong>
+            كل لاعب بياخد ٤ ورقات مقلوبين، بتبص على <strong>ورقتين بس</strong> وتحفظ مكانهم وأرقامهم!
+          </div>
+          <div class="rule-item">
+            <strong>🃏 في دورك:</strong>
+            اسحب من <strong>الميدان</strong> (بدّلها بورقة عندك أو ارميها وشغّل قدرتها)، أو خد الورقة المكشوفة من <strong>الأرض</strong> وبدّلها بورقة عندك.
+          </div>
+          <div class="rule-item">
+            <strong>⚡ كروت القوة (لما تسحبها من الميدان وترميها):</strong>
+            <div class="rules-card-grid">
+              <div class="rc-pill c-amber"><strong>7 / 8</strong><span>بص في ورقتك</span></div>
+              <div class="rc-pill c-purple"><strong>9 / 10</strong><span>بص في ورقة غيرك</span></div>
+              <div class="rc-pill c-orange"><strong>⇄ 10</strong><span>خد وهات (تبديل)</span></div>
+              <div class="rc-pill c-pink"><strong>👁 10</strong><span>كعب داير (الكل)</span></div>
+              <div class="rc-pill c-cyan"><strong>✦ 10</strong><span>البصرة (ارمي ورقة)</span></div>
+              <div class="rc-pill c-black"><strong>-1 / 0</strong><span>أفضل ورق!</span></div>
+              <div class="rc-pill c-crimson"><strong>+20 / +25</strong><span>أسوأ ورق!</span></div>
+            </div>
+          </div>
+          <div class="rule-item">
+            <strong>⚡ البصرة (أي وقت):</strong>
+            لو الورقة اللي على الأرض شبه ورقة فاكرها عندك، اضغط <strong>«بصرة!»</strong> ثم ورقتك عشان ترميها وتقلل ورقك! لو طلعت غلط بتاخد ورقة عقوبة 😂
+          </div>
+          <div class="rule-item">
+            <strong>🔥 كلمة «سكرو!»:</strong>
+            لو حاسس إن مجموعك الأقل، قول <strong>سكرو!</strong> — كل لاعب غيرك بياخد دور أخير، وبعدها الكل يكشف ورقه:
+            لو إنت فعلاً الأقل بتاخد <strong>صفر</strong>! ولو في حد أقل منك بتاخد <strong>ضعف نقطك</strong>!
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: SKREW CONFIRM -->
+    <div id="modal-skrew-confirm" class="modal hidden">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3>🔥 إعلان سكرو!</h3>
+          <button class="modal-close" data-close="modal-skrew-confirm">✕</button>
+        </div>
+        <div class="modal-body center-text">
+          <p class="muted-text">متأكد إن مجموع ورقك هو الأقل؟<br />كل لاعب هياخد دور أخير وبعدها الورق كله هيتكشف!</p>
+          <div class="confirm-btns">
+            <button id="btn-skrew-yes" class="btn btn-crimson btn-3d btn-lg">أيوة — سكرو! 🔥</button>
+            <button class="btn btn-glass" data-close="modal-skrew-confirm">لأ استنى</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/app.js?v=3"></script>
+</body>
+</html>
