@@ -1,0 +1,20 @@
+{
+  "name": "سكرو — لعبة الكروت المصرية",
+  "short_name": "سكرو",
+  "description": "لعبة سكرو (Skrew) المصرية الجماعية للموبايل والأونلاين بستايل مصري فرعوني مودرن",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1a0f09",
+  "theme_color": "#24140b",
+  "dir": "rtl",
+  "lang": "ar-EG",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
